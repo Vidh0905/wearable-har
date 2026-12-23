@@ -1,0 +1,6 @@
+model,cv_macro_f1,cv_std,params
+KNN,0.8374791740807677,0.05387452756143417,{'model__n_neighbors': 11}
+Random Forest,0.8327555931770222,0.08199869880495808,"{'model__max_depth': 8, 'model__min_samples_leaf': 5}"
+Logistic Regression,0.7973596658877787,0.08696446690289138,{'model__C': 0.01}
+Gradient Boosting,0.7708350514820848,0.08826962203868338,"{'model__learning_rate': 0.05, 'model__max_depth': 3}"
+Gaussian NB,0.7149246285379768,0.08717025501241404,{}
