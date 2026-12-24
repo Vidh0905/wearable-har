@@ -19,7 +19,7 @@ STYLE = """
 """
 
 
-def render(metrics, report, activities, bar_chart, go_to) -> None:
+def render(metrics, go_to) -> None:
     st.html(STYLE)
     st.html(
         '<div class="lead"><h1>Your wrist knows <span>what you are doing.</span></h1>'

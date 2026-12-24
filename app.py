@@ -117,7 +117,15 @@ def heatmap(matrix: pd.DataFrame) -> None:
         text="count:Q",
         color=alt.condition(alt.datum.share > 0.5, alt.value("#1C0A02"), alt.value(TEXT)),
     )
-    st.altair_chart((cells + numbers).properties(height=430), width="stretch")
+    chart = (cells + numbers).encode(
+        tooltip=[
+            alt.Tooltip("actual:N", title="Really was"),
+            alt.Tooltip("predicted:N", title="Model said"),
+            alt.Tooltip("count:Q", title="Windows"),
+            alt.Tooltip("share:Q", title="Share", format=".0%"),
+        ]
+    )
+    st.altair_chart(chart.properties(height=430), width="stretch")
 
 
 def go_to(name: str) -> None:
@@ -148,7 +156,7 @@ with st.sidebar:
 
 
 def overview() -> None:
-    home.render(metrics, report, activities, bar_chart, go_to)
+    home.render(metrics, go_to)
 
 
 def mixed_order(choices: pd.DataFrame) -> pd.DataFrame:
@@ -162,7 +170,8 @@ def try_it() -> None:
     st.title("Try it")
     st.caption(
         f"Real recordings from people the model never saw. It gets "
-        f"{samples['correct'].sum()} of these {len(samples)} right."
+        f"{samples['correct'].sum()} of these {len(samples)} right. There are equal "
+        "numbers of each activity, so this differs from the test score."
     )
     with st.container(border=True):
         mistakes_only = st.toggle("Show only mistakes")
@@ -220,6 +229,7 @@ def performance() -> None:
     left, right = st.columns(2)
     with left, st.container(border=True):
         st.subheader("Models compared")
+        st.caption("Cross-validation macro F1")
         bar_chart(comparison["model"], comparison["cv_macro_f1"], highlight=bundle["name"])
     with right, st.container(border=True):
         st.subheader("Score per activity")
@@ -231,10 +241,11 @@ def performance() -> None:
 
 def how_it_works() -> None:
     st.title("How it works")
+    neighbours = bundle["pipeline"].named_steps["model"].n_neighbors
     steps = [
         (":material/sensors: Sense", "A wrist sensor records movement and heart rate."),
         (":material/calculate: Summarise", "Each 5 seconds becomes 44 numbers."),
-        (":material/search: Compare", "The model finds the 11 most similar past examples."),
+        (":material/search: Compare", f"The model finds the {neighbours} most similar past examples."),
         (":material/how_to_vote: Decide", "Those examples vote. Most votes wins."),
     ]
     for column, (title, text) in zip(st.columns(4), steps):

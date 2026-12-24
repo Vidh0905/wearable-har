@@ -2,7 +2,7 @@
 
 Recognises six activities (sitting, standing, walking, running, walking upstairs and downstairs) from 5-second windows of wrist sensor and heart-rate data, with an interactive Streamlit dashboard.
 
-**Live demo:** [Open ActiveSense] https://wearable-har-deufbsamf84j486tyjcsry.streamlit.app/
+**Live demo:** [Open ActiveSense](https://wearable-har-deufbsamf84j486tyjcsry.streamlit.app/)
 
 ## Screenshots
 
@@ -44,7 +44,20 @@ The best model differed between rounds (Random Forest or Logistic Regression). T
 1. 5-second windows with 50% overlap, never crossing activity or subject boundaries
 2. 44 time and frequency domain features
 3. 5 models compared using `GroupKFold` by subject
-4. Sensor ablation to measure what each sensor contributes (see the Insights page)
+4. Sensor ablation to measure what each sensor contributes
+
+## Which sensors matter?
+
+| Setup | Cross-validation macro F1 |
+|---|---|
+| All sensors | 0.84 |
+| Without heart rate | 0.79 |
+| Without gyroscope | 0.74 |
+| Accelerometer only | 0.68 |
+| Without accelerometer | 0.60 |
+| Heart rate only | 0.36 |
+
+Removing the accelerometer hurts most. Heart rate alone is weak but adds about 0.05.
 
 ## Run locally
 
@@ -69,6 +82,8 @@ python -m src.demo_signals
 python -m src.loso
 python -c "import pandas as pd; from src import config as c; cols=['subject','activity','heart_rate_mean','acc_mag_std','gyro_mag_std']; pd.read_csv(c.PROCESSED_PATH)[cols].round(3).to_csv(c.REPORTS_DIR/'insights.csv', index=False)"
 ```
+
+`src.demo_signals` picks 10 demo recordings per activity from the unseen subjects, using a fixed seed.
 
 ## Limitations
 
