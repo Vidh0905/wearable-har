@@ -11,6 +11,7 @@ from sklearn.metrics import (
     ConfusionMatrixDisplay,
     accuracy_score,
     classification_report,
+    confusion_matrix,
     f1_score,
 )
 
@@ -48,6 +49,10 @@ def evaluate() -> dict:
 
     report = classification_report(truth, predicted, labels=labels, output_dict=True)
     pd.DataFrame(report).T.to_csv(config.REPORTS_DIR / "classification_report.csv")
+
+    pd.DataFrame(
+        confusion_matrix(truth, predicted, labels=labels), index=labels, columns=labels
+    ).to_csv(config.REPORTS_DIR / "confusion_matrix.csv")
 
     figure, axis = plt.subplots(figsize=(8, 7))
     ConfusionMatrixDisplay.from_predictions(

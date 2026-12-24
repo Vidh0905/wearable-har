@@ -1,4 +1,5 @@
 """Turn raw PAMAP2 recordings into one feature row per time window."""
+from collections.abc import Iterator
 from pathlib import Path
 
 import numpy as np
@@ -36,9 +37,8 @@ def extract_features(window: pd.DataFrame) -> dict:
     return features
 
 
-def windows_from_subject(frame: pd.DataFrame, subject: int) -> list[dict]:
-    """Cut each continuous activity segment into overlapping windows."""
-    rows = []
+def iter_windows(frame: pd.DataFrame) -> Iterator[tuple[str, pd.DataFrame]]:
+    """Yield (activity, window) pairs from each continuous activity segment."""
     segment_id = (frame["activity_id"] != frame["activity_id"].shift()).cumsum()
 
     for _, segment in frame.groupby(segment_id):
@@ -52,16 +52,16 @@ def windows_from_subject(frame: pd.DataFrame, subject: int) -> list[dict]:
         last_start = len(values) - config.WINDOW_SIZE
         for start in range(0, last_start + 1, config.STEP_SIZE):
             window = values.iloc[start : start + config.WINDOW_SIZE]
-            if window.isna().any().any():
-                continue
-            rows.append(
-                {
-                    "subject": subject,
-                    "activity": config.ACTIVITIES[activity_id],
-                    **extract_features(window),
-                }
-            )
-    return rows
+            if not window.isna().any().any():
+                yield config.ACTIVITIES[activity_id], window
+
+
+def windows_from_subject(frame: pd.DataFrame, subject: int) -> list[dict]:
+    """Build one feature row per window for a single person."""
+    return [
+        {"subject": subject, "activity": activity, **extract_features(window)}
+        for activity, window in iter_windows(frame)
+    ]
 
 
 def build_dataset() -> pd.DataFrame:

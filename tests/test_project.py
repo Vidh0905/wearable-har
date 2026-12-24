@@ -66,6 +66,10 @@ def test_demo_samples_come_from_unseen_subjects(bundle):
     assert set(predicted) <= set(config.ACTIVITIES.values())
 
 
-def test_app_runs():
+@pytest.mark.parametrize(
+    "page", ["Overview", "Try it", "Performance", "How it works", "Insights"]
+)
+def test_every_page_runs(page):
     app = AppTest.from_file("../app.py", default_timeout=30).run()
+    app.button(key=f"nav_{page}").click().run()
     assert not app.exception
