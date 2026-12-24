@@ -2,6 +2,8 @@
 
 Recognises six activities (sitting, standing, walking, running, walking upstairs and downstairs) from 5-second windows of wrist sensor and heart-rate data, with an interactive Streamlit dashboard.
 
+**Live demo:** [Open ActiveSense] https://wearable-har-deufbsamf84j486tyjcsry.streamlit.app/
+
 ## Screenshots
 
 ### Overview
