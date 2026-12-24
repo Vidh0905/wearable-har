@@ -82,7 +82,7 @@ def bar_chart(names, values, highlight: str | None = None) -> None:
 
 
 def signal_chart(data: pd.DataFrame, column: str, title: str, top: float) -> None:
-    """Line chart of one raw signal, on the same scale for every recording."""
+    """Line chart of one raw signal, with the y-axis running from 0 to top."""
     chart = (
         alt.Chart(data)
         .mark_line(color=ACCENT, strokeWidth=2)
@@ -202,19 +202,24 @@ def try_it() -> None:
         st.metric("Hand movement", f"{record['acc_mag_std']:.1f}", border=True,
                   help="How much acceleration changed. Higher means more motion.")
     with votes, st.container(border=True):
-        st.write("**Votes from the most similar past examples**")
+        st.write("**How strongly the model leans to each activity**")
         shares = bundle["pipeline"].predict_proba(row[bundle["features"]])[0]
         bar_chart(bundle["pipeline"].classes_, shares, highlight=record["predicted"])
 
     with st.container(border=True):
         st.write("**What the wrist sensor recorded in these 5 seconds**")
         window = signals[signals["sample"] == row.index[0]]
+        zoom = st.toggle("Zoom to this recording")
+        source = window if zoom else signals
         left, right = st.columns(2)
         with left:
-            signal_chart(window, "movement", "Acceleration", signals["movement"].max())
+            signal_chart(window, "movement", "Acceleration", source["movement"].max())
         with right:
-            signal_chart(window, "rotation", "Rotation", signals["rotation"].max())
-        st.caption("Big waves mean the hand is swinging. A flat line means it is still.")
+            signal_chart(window, "rotation", "Rotation", source["rotation"].max())
+        st.caption(
+            "Without zoom, all recordings share one scale, so gentle movement looks "
+            "almost flat. With zoom, compare the shape, not the height."
+        )
 
 
 def performance() -> None:
@@ -241,12 +246,18 @@ def performance() -> None:
 
 def how_it_works() -> None:
     st.title("How it works")
-    neighbours = bundle["pipeline"].named_steps["model"].n_neighbors
+    model = bundle["pipeline"].named_steps["model"]
+    neighbours = getattr(model, "n_neighbors", None)
+    compare = (
+        f"The model finds the {neighbours} most similar past examples."
+        if neighbours
+        else "The model compares them with patterns learned from past examples."
+    )
     steps = [
         (":material/sensors: Sense", "A wrist sensor records movement and heart rate."),
         (":material/calculate: Summarise", "Each 5 seconds becomes 44 numbers."),
-        (":material/search: Compare", f"The model finds the {neighbours} most similar past examples."),
-        (":material/how_to_vote: Decide", "Those examples vote. Most votes wins."),
+        (":material/search: Compare", compare),
+        (":material/how_to_vote: Decide", "The activity with the most support wins."),
     ]
     for column, (title, text) in zip(st.columns(4), steps):
         with column.container(border=True, height=220):

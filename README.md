@@ -1,5 +1,7 @@
 # ActiveSense: Wearable Activity Recognition
 
+[![tests](https://github.com/Vidh0905/wearable-har/actions/workflows/tests.yml/badge.svg)](https://github.com/Vidh0905/wearable-har/actions/workflows/tests.yml)
+
 Recognises six activities (sitting, standing, walking, running, walking upstairs and downstairs) from 5-second windows of wrist sensor and heart-rate data, with an interactive Streamlit dashboard.
 
 **Live demo:** [Open ActiveSense](https://wearable-har-deufbsamf84j486tyjcsry.streamlit.app/)
@@ -80,7 +82,7 @@ python -m src.evaluate
 python -m src.ablation
 python -m src.demo_signals
 python -m src.loso
-python -c "import pandas as pd; from src import config as c; cols=['subject','activity','heart_rate_mean','acc_mag_std','gyro_mag_std']; pd.read_csv(c.PROCESSED_PATH)[cols].round(3).to_csv(c.REPORTS_DIR/'insights.csv', index=False)"
+python -m src.build_insights
 ```
 
 `src.demo_signals` picks 10 demo recordings per activity from the unseen subjects, using a fixed seed.
