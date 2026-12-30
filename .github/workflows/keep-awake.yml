@@ -1,0 +1,33 @@
+name: keep-awake
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: |
+          cat > wake.py << 'EOF'
+          from playwright.sync_api import sync_playwright
+
+          URL = "https://wearable-har-deufbsamf84j486tyjcsry.streamlit.app/"
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto(URL, timeout=120000)
+              page.wait_for_timeout(15000)
+              button = page.get_by_role("button", name="Yes, get this app back up!")
+              if button.count():
+                  button.click()
+              page.wait_for_timeout(60000)
+              browser.close()
+          EOF
+          python wake.py
